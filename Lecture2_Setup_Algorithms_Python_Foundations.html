@@ -1,0 +1,606 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Lecture 2 — Setup, Algorithms &amp; Python Foundations</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --ink: #1a2230;
+    --ink-soft: #4a5568;
+    --line: #e2e8f0;
+    --brand: #0b5cab;
+    --brand-soft: #e8f1fb;
+    --accent: #b8350f;
+    --accent-soft: #fbeae5;
+    --good: #0f7a4d;
+    --good-soft: #e6f5ee;
+    --warn: #9a6700;
+    --warn-soft: #fdf6e3;
+    --code-bg: #1d2433;
+    --code-ink: #e6edf3;
+    --code-key: #79c0ff;
+    --code-str: #a5d6ff;
+    --code-com: #8b98a9;
+    --code-fn: #d2a8ff;
+    --shadow: 0 1px 3px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151c;
+      --surface: #1a212b;
+      --ink: #e7edf4;
+      --ink-soft: #a7b2c0;
+      --line: #2c3744;
+      --brand: #5aa8ef;
+      --brand-soft: #16263a;
+      --accent: #ef7a57;
+      --accent-soft: #34211b;
+      --good: #56c98c;
+      --good-soft: #15281f;
+      --warn: #e3b341;
+      --warn-soft: #2c2615;
+      --code-bg: #0d1117;
+      --code-ink: #e6edf3;
+      --shadow: 0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 20px 80px; }
+
+  header.hero {
+    background: linear-gradient(135deg, var(--brand), #073e74);
+    color: #fff;
+    padding: 40px 0 34px;
+    margin-bottom: 28px;
+  }
+  header.hero .wrap { padding-bottom: 0; }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-size: .72rem;
+    font-weight: 700;
+    opacity: .85;
+    margin: 0 0 8px;
+  }
+  header.hero h1 { margin: 0 0 10px; font-size: 2rem; line-height: 1.2; }
+  header.hero .meta { font-size: .92rem; opacity: .92; margin: 0; }
+  .pill-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: .78rem;
+    font-weight: 600;
+  }
+
+  nav.toc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px; box-shadow: var(--shadow); margin-bottom: 8px; }
+  nav.toc strong { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--brand); }
+  nav.toc ol { margin: 8px 0 0; padding-inline-start: 20px; columns: 2; font-size: .9rem; }
+  nav.toc a { color: var(--ink-soft); text-decoration: none; }
+  nav.toc a:hover { color: var(--brand); text-decoration: underline; }
+
+  section { margin: 36px 0; scroll-margin-top: 16px; }
+  h2 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--brand);
+    display: inline-block;
+  }
+  .modtag { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 6px; }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: var(--ink); }
+  h4 { font-size: .98rem; margin: 18px 0 4px; color: var(--ink); }
+  p { margin: 10px 0; color: var(--ink-soft); }
+  .lead { font-size: 1.05rem; color: var(--ink); }
+  strong { color: var(--ink); }
+
+  .thesis {
+    background: var(--brand-soft);
+    border-inline-start: 4px solid var(--brand);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .thesis p { color: var(--ink); margin: 0; }
+
+  .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 18px 0; }
+  .loop .card, .grid3 .card, .grid2 .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .loop .step, .grid3 .step, .grid2 .step { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--brand); }
+  .loop .who { font-size: .72rem; color: var(--ink-soft); margin-top: 8px; font-style: italic; }
+  .loop h4, .grid3 h4, .grid2 h4 { margin: 4px 0 6px; font-size: 1rem; }
+  .loop p, .grid3 p, .grid2 p { margin: 0; font-size: .86rem; }
+
+  .agenda { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+  .agenda .row { display: grid; grid-template-columns: 96px 1fr; gap: 0; border-top: 1px solid var(--line); }
+  .agenda .row:first-child { border-top: none; }
+  .agenda .t { background: var(--brand-soft); color: var(--brand); font-weight: 700; font-size: .85rem; padding: 12px 14px; }
+  .agenda .d { padding: 12px 14px; font-size: .92rem; }
+  .agenda .d b { color: var(--ink); }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: .85rem;
+    line-height: 1.55;
+    margin: 12px 0;
+    font-family: "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  code { font-family: "SF Mono", "Cascadia Code", Consolas, Menlo, monospace; }
+  p code, li code, td code { background: var(--brand-soft); color: var(--brand); padding: 1px 6px; border-radius: 5px; font-size: .88em; }
+  .c-com { color: var(--code-com); }
+  .c-key { color: var(--code-key); }
+  .c-str { color: var(--code-str); }
+  .c-fn { color: var(--code-fn); }
+  .codecap { font-size: .78rem; color: var(--ink-soft); margin: -4px 0 16px; font-style: italic; }
+
+  .callout { border-radius: 10px; padding: 14px 16px; margin: 16px 0; border-inline-start: 4px solid; box-shadow: var(--shadow); }
+  .callout .tag { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; display: block; margin-bottom: 4px; }
+  .callout p { margin: 4px 0 0; color: var(--ink); }
+  .callout p + p { margin-top: 8px; }
+  .eng { background: var(--good-soft); border-color: var(--good); }
+  .eng .tag { color: var(--good); }
+  .ai { background: var(--accent-soft); border-color: var(--accent); }
+  .ai .tag { color: var(--accent); }
+  .warnbox { background: var(--warn-soft); border-color: var(--warn); }
+  .warnbox .tag { color: var(--warn); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; background: var(--surface); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); font-size: .89rem; }
+  th, td { text-align: start; padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--brand-soft); color: var(--brand); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: none; }
+  .grp td:first-child { font-weight: 700; color: var(--brand); background: var(--brand-soft); white-space: nowrap; }
+
+  ul.tight, ol.tight { margin: 8px 0; padding-inline-start: 22px; }
+  ul.tight li, ol.tight li { margin: 6px 0; color: var(--ink-soft); }
+  ul.tight li b, ol.tight li b { color: var(--ink); }
+
+  .objectives { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 20px; box-shadow: var(--shadow); }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+  .flow .node { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: .84rem; box-shadow: var(--shadow); text-align: center; }
+  .flow .term { border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .flow .dec { background: var(--warn-soft); border-color: var(--warn); }
+  .flow .arr { color: var(--ink-soft); font-weight: 700; }
+
+  footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--ink-soft); }
+
+  @media (max-width: 700px) {
+    .loop, .grid3 { grid-template-columns: 1fr 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    .agenda .row { grid-template-columns: 76px 1fr; }
+    header.hero h1 { font-size: 1.55rem; }
+  }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    header.hero { background: var(--brand) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    pre, .callout, .agenda, table, .thesis, nav.toc { box-shadow: none; }
+    section { page-break-inside: avoid; }
+    nav.toc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">MECE 5397 / 6397 &middot; Data Meets Physics &middot; Summer 2026</p>
+    <h1>Lecture 2 — Setup, Algorithms &amp; Python Foundations</h1>
+    <p class="meta">VS Code &amp; GitHub &middot; foundations of algorithms &middot; core Python &nbsp;|&nbsp; 2-hour online session &nbsp;|&nbsp; Dr. Rafik Borji</p>
+    <div class="pill-row">
+      <span class="pill">A reproducible engineering toolchain</span>
+      <span class="pill">Algorithm before code</span>
+      <span class="pill">AI as a junior engineer</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="toc">
+    <strong>On this page</strong>
+    <ol>
+      <li><a href="#welcome">Welcome — coding as engineering</a></li>
+      <li><a href="#objectives">Learning objectives</a></li>
+      <li><a href="#plan">Session plan (2 hours)</a></li>
+      <li><a href="#m1">Module 1 — VS Code, Python &amp; GitHub</a></li>
+      <li><a href="#m2">Module 2 — Foundations of algorithms</a></li>
+      <li><a href="#m3">Module 3 — Core Python components</a></li>
+      <li><a href="#wrap">Wrap-up &amp; bridge to Lecture 3</a></li>
+    </ol>
+  </nav>
+
+  <section id="welcome">
+    <h2>Welcome — coding as an engineering discipline</h2>
+    <p class="lead">This is the first of two foundation lectures. By the end of today you will have a professional Python toolchain running, you will understand what an algorithm <em>is</em> before you write one, and you will know the core building blocks of the Python language. Next time we put them to work on NumPy and Pandas.</p>
+
+    <div class="thesis">
+      <p><strong>The mindset for the whole course:</strong> writing code is not typing — it is engineering. An engineer specifies a problem, designs a solution, builds it, and <em>validates</em> it against reality. AI assistants now do the typing extremely well, which means the value you add is precisely the engineering: the specification, the design, and the judgment. We build those muscles starting today.</p>
+    </div>
+
+    <div class="ai callout">
+      <span class="tag">How AI changes the job — and how it doesn't</span>
+      <p>Tools like GitHub Copilot can write a function in seconds. What they cannot do is decide whether the function is the <em>right</em> one, whether its units are consistent, or whether its answer is physically possible. Those judgments are yours. Treat the assistant as a fast, tireless junior engineer whose every output you review — never as an authority.</p>
+    </div>
+  </section>
+
+  <section id="objectives">
+    <h2>Learning objectives</h2>
+    <div class="objectives">
+      <ul class="tight">
+        <li>Stand up a <b>reproducible toolchain</b>: VS Code, a Python interpreter, a virtual environment, GitHub, and a free AI assistant.</li>
+        <li>Explain what an <b>algorithm</b> is as a language-independent object; name its stages and the four pillars of computational thinking.</li>
+        <li>Use the three universal <b>control-flow building blocks</b> — sequence, selection, iteration — and express them as pseudocode and flowcharts.</li>
+        <li>Read and write the <b>core components of Python</b>: variables &amp; types, operators, data structures, control flow, functions, and libraries.</li>
+        <li>Treat <b>version control and reproducibility</b> as the engineer's lab notebook.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="plan">
+    <h2>Session plan (2 hours)</h2>
+    <div class="agenda">
+      <div class="row"><div class="t">0:00</div><div class="d"><b>Welcome &amp; why engineers code</b> — the course mindset; how AI changes (and doesn't change) the job. <em>(10 min)</em></div></div>
+      <div class="row"><div class="t">0:10</div><div class="d"><b>Module 1 — VS Code, Python &amp; GitHub</b> — install &amp; extensions, running code, virtual environments, version control + a Git command reference, productivity tips. <em>(40 min)</em></div></div>
+      <div class="row"><div class="t">0:50</div><div class="d"><b>Module 2 — Foundations of algorithm development</b> — origins, the stages of an algorithm, computational thinking, the building blocks, properties of a good algorithm, pseudocode &amp; flowcharts, a full worked design. <em>(35 min)</em></div></div>
+      <div class="row"><div class="t">1:25</div><div class="d"><b>Module 3 — Core Python components &amp; concepts</b> — variables &amp; types, operators, data structures, control flow, functions, libraries. <em>(30 min)</em></div></div>
+      <div class="row"><div class="t">1:55</div><div class="d"><b>Wrap &amp; bridge to Lecture 3</b> — restate the loop; preview NumPy/Pandas; homework. <em>(5 min)</em></div></div>
+    </div>
+  </section>
+
+  <!-- ===================== MODULE 1 ===================== -->
+  <section id="m1">
+    <span class="modtag">Module 1 &middot; 40 minutes</span>
+    <h2>VS Code, Python &amp; GitHub — the engineer's workbench</h2>
+    <p>Before solving problems we build the bench. The goal is a setup that is <strong>reproducible</strong>: anyone — a teammate, a grader, or you in six months — can recreate exactly what you ran and get exactly the same result.</p>
+
+    <h3>The pieces and why each one exists</h3>
+    <table>
+      <thead><tr><th>Tool</th><th>What it is</th><th>Why an engineer needs it</th></tr></thead>
+      <tbody>
+        <tr><td><b>VS Code</b></td><td>A free, extensible code editor (industry standard)</td><td>One place to write, run, debug, and version your work</td></tr>
+        <tr><td><b>Python interpreter</b></td><td>The program that runs your <code>.py</code> code</td><td>The engine; pick one explicit version so results are reproducible</td></tr>
+        <tr><td><b>Virtual environment</b></td><td>An isolated set of packages per project</td><td>A reproducible "bill of materials" — like specifying the exact alloy, not just "metal"</td></tr>
+        <tr><td><b>Git + GitHub</b></td><td>Version control + a cloud home for your code</td><td>Your lab notebook: every change traceable, nothing lost, collaboration safe</td></tr>
+        <tr><td><b>AI assistant</b></td><td>Copilot Free (or similar) inside VS Code</td><td>A fast junior engineer for the typing — you stay the reviewer</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1 · Install Python and VS Code</h3>
+    <ul class="tight">
+      <li><b>Install Python</b> from python.org (or a distribution like Anaconda for data-science work). On Windows, tick <em>"Add Python to PATH"</em> during install.</li>
+      <li><b>Install VS Code</b>, then open the <b>Extensions</b> panel and add:
+        <ul class="tight">
+          <li><b>Python</b> (Microsoft) — language support, running, debugging.</li>
+          <li><b>Pylance</b> — fast type-checking and smart autocomplete.</li>
+          <li><b>Jupyter</b> — run notebooks inside VS Code (we use these in later lectures).</li>
+        </ul>
+      </li>
+      <li>Use the command palette &rarr; <em>"Python: Select Interpreter"</em> so VS Code knows <strong>which</strong> Python engine to run.</li>
+    </ul>
+
+    <h3>2 · Three ways to run Python</h3>
+    <div class="grid3">
+      <div class="card"><span class="step">Script</span><h4>.py file</h4><p>The standard deliverable. Run the whole file top to bottom. Reproducible and version-controllable.</p></div>
+      <div class="card"><span class="step">REPL</span><h4>Interactive shell</h4><p>Type one line at a time to experiment. Great for quick checks; not a deliverable.</p></div>
+      <div class="card"><span class="step">Notebook</span><h4>.ipynb</h4><p>Code + plots + notes in cells. Ideal for analysis and teaching — our main tool from Lecture 3 on.</p></div>
+    </div>
+    <pre><span class="c-com"># hello.py — your first script</span>
+<span class="c-fn">print</span>(<span class="c-str">"Hello, engineers!"</span>)
+<span class="c-com"># Run it: press the &#9654; button, or in the terminal:  python hello.py</span></pre>
+
+    <h3>3 · Virtual environments — reproducibility by design</h3>
+    <p>A virtual environment gives each project its <strong>own</strong> Python and its own set of packages, isolated from every other project. Without it, two projects that need different library versions will collide.</p>
+    <pre><span class="c-com"># In the VS Code terminal — create and activate an isolated environment</span>
+python -m venv .venv
+<span class="c-com"># activate:  Windows -&gt; .venv\Scripts\activate    macOS/Linux -&gt; source .venv/bin/activate</span>
+python -m pip install numpy pandas matplotlib    <span class="c-com"># the course toolkit</span>
+pip freeze &gt; requirements.txt                    <span class="c-com"># record EXACT versions</span>
+<span class="c-com"># anyone can now rebuild your environment with:  pip install -r requirements.txt</span></pre>
+    <div class="eng callout">
+      <span class="tag">Engineer's perspective — reproducibility</span>
+      <p>A result you cannot reproduce is not a result. Pinning your interpreter version and your package versions is the computational equivalent of recording the test rig, the calibration, and the ambient conditions. "It worked on my machine" is not an engineering answer — <code>requirements.txt</code> is.</p>
+    </div>
+
+    <h3>4 · Git &amp; GitHub — your engineering lab notebook</h3>
+    <p>Git records the history of your project as a series of <strong>commits</strong> — dated, labeled snapshots you can return to at any time. <strong>Branches</strong> let you try a change in isolation and <em>merge</em> it back only once it works. GitHub stores that history in the cloud and lets a team collaborate without overwriting each other's work.</p>
+    <pre>git config --global user.name  <span class="c-str">"Firstname Lastname"</span>   <span class="c-com"># identify yourself once</span>
+git config --global user.email <span class="c-str">"you@uh.edu"</span>
+
+git init                                <span class="c-com"># start tracking this project</span>
+git add .                               <span class="c-com"># stage your changes</span>
+git commit -m <span class="c-str">"Lecture 2: project skeleton + requirements"</span>
+git push                                <span class="c-com"># publish history to GitHub</span></pre>
+
+    <h4>A working Git command reference</h4>
+    <table>
+      <thead><tr><th>Group</th><th>Commands you will actually use</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td>Setup &amp; init</td><td><code>git config --global user.name</code> &middot; <code>git config --global user.email</code> &middot; <code>git init</code> &middot; <code>git clone [url]</code></td></tr>
+        <tr class="grp"><td>Stage &amp; snapshot</td><td><code>git status</code> &middot; <code>git add [file]</code> &middot; <code>git reset [file]</code> &middot; <code>git commit -m "msg"</code></td></tr>
+        <tr class="grp"><td>Branch &amp; merge</td><td><code>git branch</code> &middot; <code>git branch [name]</code> &middot; <code>git checkout [name]</code> &middot; <code>git merge [name]</code></td></tr>
+        <tr class="grp"><td>Share &amp; update</td><td><code>git push [alias] [branch]</code> &middot; <code>git pull [alias] [branch]</code> &middot; <code>git fetch [alias]</code> &middot; <code>git remote add [alias] [url]</code></td></tr>
+        <tr class="grp"><td>Inspect &amp; compare</td><td><code>git log</code> &middot; <code>git diff</code> &middot; <code>git log branchB..branchA</code></td></tr>
+      </tbody>
+    </table>
+    <p class="codecap">In VS Code you can do all of this from the <b>Source Control</b> panel — stage, commit, branch, push — without typing a single command. Knowing the commands underneath is what lets you fix things when the buttons aren't enough.</p>
+
+    <div class="eng callout">
+      <span class="tag">Engineer's perspective — traceability</span>
+      <p>Each commit is a dated, signed entry in your notebook. When a result changes, <code>git</code> tells you <em>what</em> changed, <em>when</em>, and <em>why</em>. That audit trail is exactly what design reviews, failure investigations, and reproducible research demand. Write commit messages a future engineer can understand.</p>
+    </div>
+
+    <h3>5 · Productivity tips</h3>
+    <ul class="tight">
+      <li><b>Command palette</b> (<code>Ctrl/Cmd + Shift + P</code>) — every VS Code action is one search away.</li>
+      <li><b>Integrated terminal</b> (<code>Ctrl + `</code>) — run Python and Git without leaving the editor.</li>
+      <li><b>Format on save</b> with a formatter (e.g., Black) so style is automatic and consistent.</li>
+      <li><b>Debugger</b> — set a breakpoint in the gutter and step through line by line; far better than scattering <code>print</code> statements.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== MODULE 2 ===================== -->
+  <section id="m2">
+    <span class="modtag">Module 2 &middot; 35 minutes</span>
+    <h2>Foundations of algorithm development &amp; building blocks</h2>
+    <p>An <strong>algorithm</strong> is a finite, ordered, unambiguous sequence of steps that turns inputs into a correct output. It is a <em>language-independent</em> object: it exists as logic on paper before it exists in Python. Designing it is the engineering; coding it is transcription.</p>
+
+    <div class="callout eng">
+      <span class="tag">A little history</span>
+      <p>The word <em>algorithm</em> comes from the 9th-century scholar <strong>Al-Khwarizmi</strong> (c. 780–850), whose Latinized name "Algoritmi" — and his book on Hindu-Arabic numerals — gave us both "algorithm" and "algebra." Systematic, step-by-step problem solving is one of the oldest engineering ideas there is.</p>
+    </div>
+
+    <h3>The stages of an algorithm</h3>
+    <p>Every algorithm, no matter how complex, moves through the same three stages. Recognizing them turns a vague task into a designable one.</p>
+    <div class="flow">
+      <span class="node term">INPUT</span>
+      <span class="arr">&rarr;</span>
+      <span class="node">PROCESSING<br><span style="font-size:.78rem;opacity:.75">ordered logical &amp; arithmetic steps</span></span>
+      <span class="arr">&rarr;</span>
+      <span class="node term">OUTPUT</span>
+    </div>
+    <ul class="tight">
+      <li><b>Input</b> — define the data the algorithm operates on (with units and valid ranges).</li>
+      <li><b>Processing</b> — the core: a series of computational steps guided by logic and arithmetic. These steps are what you express as <em>pseudocode</em> or a <em>flowchart</em>.</li>
+      <li><b>Output</b> — the transformed result, which you then <em>verify</em>.</li>
+    </ul>
+
+    <h3>The four pillars of computational thinking</h3>
+    <div class="grid2">
+      <div class="card"><span class="step">Pillar 1</span><h4>Decomposition</h4><p>Break a hard problem into smaller, solvable sub-problems.</p></div>
+      <div class="card"><span class="step">Pillar 2</span><h4>Pattern recognition</h4><p>Spot what you (or the field) have already solved that resembles this.</p></div>
+      <div class="card"><span class="step">Pillar 3</span><h4>Abstraction</h4><p>Decide what to ignore; keep the governing essence.</p></div>
+      <div class="card"><span class="step">Pillar 4</span><h4>Algorithmic thinking</h4><p>Lay out the exact ordered steps that produce the answer.</p></div>
+    </div>
+
+    <h3>The three building blocks of every algorithm</h3>
+    <p>A foundational result of computer science: <em>any</em> algorithm can be built from just three control structures. Master these and you can express anything.</p>
+    <div class="grid3">
+      <div class="card"><span class="step">Block 1</span><h4>Sequence</h4><p>Do steps one after another, in order.</p></div>
+      <div class="card"><span class="step">Block 2</span><h4>Selection</h4><p>Choose a path based on a condition — <code>if</code> / <code>else</code>.</p></div>
+      <div class="card"><span class="step">Block 3</span><h4>Iteration</h4><p>Repeat steps — <code>for</code> / <code>while</code> — until a goal is met.</p></div>
+    </div>
+
+    <h3>What makes an algorithm <em>good</em>?</h3>
+    <table>
+      <thead><tr><th>Property</th><th>Means</th></tr></thead>
+      <tbody>
+        <tr><td><b>Finiteness</b></td><td>It terminates after a finite number of steps — no infinite loops.</td></tr>
+        <tr><td><b>Definiteness</b></td><td>Every step is precise and unambiguous — exactly one interpretation.</td></tr>
+        <tr><td><b>Well-defined I/O</b></td><td>Inputs and outputs are specified, with units and ranges.</td></tr>
+        <tr><td><b>Correctness</b></td><td>It produces the right output for every valid input — including edge cases.</td></tr>
+        <tr><td><b>Efficiency</b></td><td>It uses a reasonable amount of time and memory for the problem size.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Expressing the algorithm: pseudocode &amp; flowcharts</h3>
+    <p>A design artifact is language-neutral. A teammate should be able to critique your <em>logic</em> before any Python exists. The two standard forms:</p>
+    <h4>Flowchart symbols</h4>
+    <table>
+      <thead><tr><th>Symbol</th><th>Shape</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Terminator</td><td>Rounded box</td><td>Start / End of the algorithm</td></tr>
+        <tr><td>Process</td><td>Rectangle</td><td>An action or calculation</td></tr>
+        <tr><td>Decision</td><td>Diamond</td><td>A yes/no branch (selection)</td></tr>
+        <tr><td>I/O</td><td>Parallelogram</td><td>Read input / write output</td></tr>
+        <tr><td>Flow</td><td>Arrow</td><td>Order of execution</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The course design loop</h3>
+    <p>We wrap the design discipline in one ritual repeated all term. The AI assistant only enters at step 3 — gated by steps 1–2 and judged by step 4.</p>
+    <div class="loop">
+      <div class="card"><span class="step">1 · Spec</span><h4>Specify</h4><p>Inputs, outputs, <strong>units</strong>, constraints, success criteria.</p><p class="who">Human — the engineer</p></div>
+      <div class="card"><span class="step">2 · Sketch</span><h4>Sketch</h4><p>Pseudocode / flowchart. Pick the method. <strong>No syntax yet.</strong></p><p class="who">Human — the algorithm</p></div>
+      <div class="card"><span class="step">3 · Solve</span><h4>Solve</h4><p>Your sketch becomes the prompt. AI fills syntax; you steer.</p><p class="who">Human + AI</p></div>
+      <div class="card"><span class="step">4 · Test</span><h4>Stress-test</h4><p>Validate vs. known result, units, edge cases, physics.</p><p class="who">Human — the engineer</p></div>
+    </div>
+
+    <h3>A full worked design — before any code</h3>
+    <p><b>Task:</b> classify every member of a structure as <em>SAFE</em> or <em>YIELDED</em> by comparing its stress to the material's yield strength.</p>
+    <h4>Step 1 — SPEC (the contract)</h4>
+    <table>
+      <thead><tr><th>Symbol</th><th>Meaning</th><th>Units</th><th>Valid domain</th></tr></thead>
+      <tbody>
+        <tr><td><code>stress[i]</code></td><td>stress in member i</td><td>MPa</td><td>real</td></tr>
+        <tr><td><code>yield_strength</code></td><td>material yield strength</td><td>MPa</td><td><code>&gt; 0</code></td></tr>
+        <tr><td><b>out:</b> <code>status[i]</code></td><td>"SAFE" or "YIELDED"</td><td>—</td><td>one per member</td></tr>
+      </tbody>
+    </table>
+    <h4>Step 2 — SKETCH (pseudocode, uses only the three blocks)</h4>
+    <pre>INPUT  stresses, yield_strength          <span class="c-com"># sequence</span>
+statuses &larr; empty list
+FOR each s in stresses:                  <span class="c-com"># iteration</span>
+    IF s &gt;= yield_strength:               <span class="c-com"># selection</span>
+        statuses.append("YIELDED")
+    ELSE:
+        statuses.append("SAFE")
+RETURN statuses</pre>
+    <h4>Step 3 &amp; 4 — SOLVE then STRESS-TEST</h4>
+    <p>Only now do we let the assistant turn this into Python — and then we test it: a member exactly at yield must read "YIELDED" (boundary), an empty list must return an empty list (edge case), and a negative <code>yield_strength</code> must be rejected (precondition).</p>
+    <div class="ai callout">
+      <span class="tag">Why this makes AI safe</span>
+      <p>A precise SPEC is exactly what you paste into Copilot, and the invariants from your design are exactly what you check its output against. The students who can design algorithms are the students who can use AI <em>safely</em> — the two skills are the same skill.</p>
+    </div>
+  </section>
+
+  <!-- ===================== MODULE 3 ===================== -->
+  <section id="m3">
+    <span class="modtag">Module 3 &middot; 30 minutes</span>
+    <h2>Core Python components &amp; concepts</h2>
+    <p>Now the language. These are the primitives every later lecture is built from. We keep the engineering lens: every value carries meaning and units, every function is a reusable tool with a contract.</p>
+
+    <h3>Variables &amp; basic data types</h3>
+    <pre>length_m   = 2.0          <span class="c-com"># float   — a real number (meters)</span>
+n_nodes    = 5            <span class="c-com"># int     — a whole count</span>
+is_safe    = <span class="c-key">True</span>         <span class="c-com"># bool    — True / False</span>
+material   = <span class="c-str">"steel"</span>      <span class="c-com"># str     — text</span>
+z          = 2 + 3j       <span class="c-com"># complex — real + imaginary (handy in vibrations)</span></pre>
+    <table>
+      <thead><tr><th>Type</th><th>Example</th><th>Engineering use</th></tr></thead>
+      <tbody>
+        <tr><td><code>int</code></td><td><code>5</code>, <code>-12</code></td><td>Counts: nodes, elements, iterations</td></tr>
+        <tr><td><code>float</code></td><td><code>2.0</code>, <code>9.81</code></td><td>Measured quantities — the default for engineering math</td></tr>
+        <tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>Pass/fail flags, conditions</td></tr>
+        <tr><td><code>str</code></td><td><code>"steel"</code></td><td>Labels, file names, material names</td></tr>
+        <tr><td><code>complex</code></td><td><code>2+3j</code></td><td>Impedance, frequency-domain analysis</td></tr>
+      </tbody>
+    </table>
+    <div class="eng callout">
+      <span class="tag">Engineer's perspective — units live in your head</span>
+      <p>Python does not track units; <strong>you</strong> must. Name variables with their units (<code>length_m</code>, <code>force_N</code>) so a unit error becomes visible at a glance. Prefer <code>float</code> for measured quantities, <code>int</code> only for true counts.</p>
+    </div>
+
+    <h3>Operators &amp; expressions</h3>
+    <table>
+      <thead><tr><th>Kind</th><th>Operators</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td>Arithmetic</td><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> &middot; <code>//</code> (floor) &middot; <code>%</code> (remainder) &middot; <code>**</code> (power)</td></tr>
+        <tr class="grp"><td>Comparison</td><td><code>==</code> &middot; <code>!=</code> &middot; <code>&lt;</code> &middot; <code>&gt;</code> &middot; <code>&lt;=</code> &middot; <code>&gt;=</code></td></tr>
+        <tr class="grp"><td>Logical</td><td><code>and</code> &middot; <code>or</code> &middot; <code>not</code></td></tr>
+      </tbody>
+    </table>
+    <pre>area_m2 = 0.0004
+sigma   = force_N / area_m2          <span class="c-com"># an expression evaluates to a value</span>
+ok      = (sigma &lt; yield_pa) <span class="c-key">and</span> (area_m2 &gt; 0)   <span class="c-com"># combine conditions</span></pre>
+
+    <h3>Container data structures</h3>
+    <table>
+      <thead><tr><th>Structure</th><th>Looks like</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td><b>list</b></td><td><code>[1.0, 2.0, 3.0]</code></td><td>Ordered, changeable sequence — sensor readings over time</td></tr>
+        <tr><td><b>tuple</b></td><td><code>(x, y, z)</code></td><td>Fixed group that must not change — a coordinate</td></tr>
+        <tr><td><b>dict</b></td><td><code>{"E": 210e9, "rho": 7850}</code></td><td>Named lookup — material properties, labeled parameters</td></tr>
+        <tr><td><b>set</b></td><td><code>{"steel", "Al"}</code></td><td>Unique membership — distinct factor levels</td></tr>
+      </tbody>
+    </table>
+    <pre>readings = [12.1, 12.4, 11.9]        <span class="c-com"># list</span>
+readings.append(12.2)                <span class="c-com"># add an item</span>
+first = readings[0]                  <span class="c-com"># index from 0</span>
+
+steel = {<span class="c-str">"E"</span>: 210e9, <span class="c-str">"rho"</span>: 7850}    <span class="c-com"># dict</span>
+E = steel[<span class="c-str">"E"</span>]                      <span class="c-com"># look up by name</span></pre>
+
+    <h3>Control flow — the building blocks in Python</h3>
+    <h4>Selection: <code>if</code> / <code>elif</code> / <code>else</code></h4>
+    <pre><span class="c-key">if</span> sigma &gt;= yield_pa:
+    status = <span class="c-str">"YIELDED"</span>
+<span class="c-key">elif</span> sigma &gt;= 0.8 * yield_pa:
+    status = <span class="c-str">"WARNING"</span>
+<span class="c-key">else</span>:
+    status = <span class="c-str">"SAFE"</span></pre>
+    <h4>Iteration: <code>for</code> and <code>while</code></h4>
+    <pre><span class="c-key">for</span> i <span class="c-key">in</span> <span class="c-fn">range</span>(<span class="c-fn">len</span>(readings)):   <span class="c-com"># count-controlled loop</span>
+    process(readings[i])
+
+<span class="c-key">while</span> error &gt; tolerance:           <span class="c-com"># condition-controlled loop</span>
+    error = refine()</pre>
+    <h4>Loop control: <code>break</code>, <code>continue</code>, <code>pass</code></h4>
+    <ul class="tight">
+      <li><code>break</code> — exit the loop immediately (e.g., a solver has converged).</li>
+      <li><code>continue</code> — skip the rest of this iteration and test the condition again (e.g., ignore a bad reading).</li>
+      <li><code>pass</code> — do nothing; a placeholder where syntax requires a statement.</li>
+    </ul>
+
+    <h3>Functions — reusable engineering tools with a contract</h3>
+    <p>Functions give us <strong>reusability and modularity</strong>: define a calculation once, call it anywhere. This is how engineering code stays manageable.</p>
+    <pre><span class="c-key">def</span> <span class="c-fn">axial_stress</span>(force_N, area_m2):
+    <span class="c-str">"""Return axial stress [Pa].  Pre: area_m2 &gt; 0."""</span>
+    <span class="c-key">return</span> force_N / area_m2
+
+sigma = <span class="c-fn">axial_stress</span>(1000.0, 0.0004)      <span class="c-com"># 2.5e6 Pa = 2.5 MPa</span>
+sigma = <span class="c-fn">axial_stress</span>(area_m2=0.0004, force_N=1000.0)   <span class="c-com"># keyword args</span></pre>
+    <h4>Scope of variables</h4>
+    <p>A variable created <em>inside</em> a function is <strong>local</strong> — it exists only there. A variable created outside all functions is <strong>global</strong> — visible everywhere. Keeping data local is what stops one calculation from silently corrupting another.</p>
+    <div class="eng callout">
+      <span class="tag">Engineer's perspective — a function is a black box with a spec</span>
+      <p>Inputs, outputs, units, and a precondition (the docstring) — that is the function's contract. A well-specified function is testable, reusable, and exactly what you can hand to (or accept from) an AI assistant with confidence. <em>(Higher-order functions and recursion build on this — we revisit them in the advanced session.)</em></p>
+    </div>
+
+    <h3>Modules &amp; libraries — standing on the ecosystem</h3>
+    <pre><span class="c-key">import</span> math
+r = math.sqrt(2.0)                 <span class="c-com"># standard-library tool</span>
+
+<span class="c-key">from</span> math <span class="c-key">import</span> pi, sin        <span class="c-com"># import specific names</span>
+
+<span class="c-key">import</span> numpy <span class="c-key">as</span> np             <span class="c-com"># the workhorse of Lecture 3 — a preview</span>
+x = np.linspace(0, 1, 100)         <span class="c-com"># 100 evenly spaced points</span></pre>
+    <p class="codecap">Engineers do not reinvent the wheel; we import vetted, tested libraries. Knowing <em>what exists</em> is half the skill. Next lecture, NumPy and Pandas become our main tools.</p>
+
+    <div class="ai callout">
+      <span class="tag">Try it with your assistant</span>
+      <p>Write the SPEC and SKETCH as comments for a function that converts a list of forces and areas into stresses in MPa — then let Copilot complete it, and <em>review</em> the result for the unit conversion and a divide-by-zero guard. That is the full loop in two minutes.</p>
+    </div>
+  </section>
+
+  <!-- ===================== WRAP ===================== -->
+  <section id="wrap">
+    <h2>Wrap-up &amp; bridge to Lecture 3</h2>
+    <ul class="tight">
+      <li>You have a <b>reproducible toolchain</b> (VS Code + Python + venv + GitHub + AI assistant).</li>
+      <li>You can describe an <b>algorithm</b> through its stages and the three building blocks, in pseudocode, before any code.</li>
+      <li>You know Python's <b>core components</b>: variables, operators, data structures, control flow, functions, libraries.</li>
+      <li><b>Next time (Lecture 3):</b> NumPy and Pandas — thinking in arrays and fields, and handling experimental data in the language of factors and responses.</li>
+    </ul>
+    <h3>Before next class</h3>
+    <ol class="tight">
+      <li>Confirm VS Code runs a one-line <code>print("hello")</code> script inside your virtual environment.</li>
+      <li>Create a GitHub repository for this course, make your first commit, and push it.</li>
+      <li>On paper, write pseudocode <em>and</em> a flowchart for "classify each member of a 3-bar structure as SAFE or YIELDED," using only sequence, selection, and iteration.</li>
+      <li>Install and sign in to a free AI assistant (Copilot Free) so we can use it live next session.</li>
+    </ol>
+  </section>
+
+  <footer>
+    MECE 5397/6397 — Data Meets Physics: DOE to Physics-Informed AI in Real Systems &middot; Summer 2026 &middot; Lecture 2<br>
+    Instructor: Dr. Rafik Borji &middot; Co-instructors: Dr. Ed Marotta, Dr. Malek Rekik
+  </footer>
+
+</div>
+</body>
+</html>
